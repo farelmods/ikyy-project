@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGL & TikTok Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px; /* Added margin for separation */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input[type="url"], textarea, input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fff;
+            outline: none;
+        }
+
+        input[type="url"]:focus, textarea:focus, input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .count-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .count-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .count-btn {
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            color: #333;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 50px;
+        }
+
+        .count-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .count-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .count-input {
+            width: 120px;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .count-input.show {
+            display: block;
+        }
+
+        .count-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .count-info {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .count-info span {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .send-btn, .download-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .send-btn:hover, .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .send-btn:active, .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .send-btn:disabled, .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .status-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .success {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .loading {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            color: #333;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tips {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .tips h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .tips ul {
+            color: #555;
+            padding-left: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .download-links a {
+            display: block;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background-color: #f0f4ff;
+            border: 1px solid #667eea;
+            border-radius: 8px;
+            color: #667eea;
+            text-decoration: none;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .download-links a:hover {
+            background-color: #e0e7ff;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            input[type="url"], textarea, .send-btn, .download-btn {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 NGL Sender</h1>
+            <p>Kirim pesan anonymous dengan mudah</p>
+        </div>
+
+        <form id="nglForm">
+            <div class="form-group">
+                <label for="nglLink">Link NGL:</label>
+                <input 
+                    type="url" 
+                    id="nglLink" 
+                    name="nglLink" 
+                    placeholder="https://ngl.link/username" 
+                    required
+                    pattern="https://ngl\.link/.*"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="message">Pesan:</label>
+                <textarea 
+                    id="message" 
+                    name="message" 
+                    placeholder="Tulis pesan anonymous kamu di sini..."
+                    required
+                    maxlength="500"
+                ></textarea>
+                <div class="char-counter">
+                    <span id="charCount">0</span>/500 karakter
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="messageCount">Jumlah Pesan:</label>
+                <div class="count-selector">
+                    <div class="count-buttons">
+                        <button type="button" class="count-btn" data-count="1">1x</button>
+                        <button type="button" class="count-btn" data-count="3">3x</button>
+                        <button type="button" class="count-btn" data-count="5">5x</button>
+                        <button type="button" class="count-btn" data-count="10">10x</button>
+                        <button type="button" class="count-btn custom-btn" data-count="custom">Custom</button>
+                    </div>
+                    <input type="number" id="messageCount" min="1" max="50" value="1" class="count-input">
+                    <div class="count-info">
+                        <small>Pesan akan dikirim <span id="selectedCount">1</span> kali dengan delay 2-5 detik</small>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="send-btn" id="sendBtn">
+                Kirim Pesan
+            </button>
+        </form>
+
+        <div id="statusMessageNGL" class="status-message"></div>
+
+        <div class="tips">
+            <h3>💡 Tips Penggunaan NGL:</h3>
+            <ul>
+                <li>Pastikan link NGL valid (format: https://ngl.link/username)</li>
+                <li>Pesan maksimal 500 karakter</li>
+                <li>Dapat mengirim 1-50 pesan sekaligus dengan delay otomatis</li>
+                <li>Delay antar pesan 2-5 detik untuk menghindari spam detection</li>
+                <li>Gunakan dengan bijak dan sopan</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Pengunduh TikTok</h1>
+            <p>Unduh video TikTok tanpa watermark</p>
+        </div>
+
+        <form id="tiktokForm">
+            <div class="form-group">
+                <label for="tiktokUrl">URL Video TikTok:</label>
+                <input 
+                    type="url" 
+                    id="tiktokUrl" 
+                    name="tiktokUrl" 
+                    placeholder="https://vt.tiktok.com/ZSjXNEnbC/" 
+                    required
+                >
+            </div>
+
+            <button type="submit" class="download-btn" id="downloadBtn">
+                Unduh Video
+            </button>
+        </form>
+
+        <div id="statusMessageTikTok" class="status-message"></div>
+        <div id="downloadLinks" class="download-links"></div>
+
+        <div class="tips">
+            <h3>💡 Tips Penggunaan TikTok Downloader:</h3>
+            <ul>
+                <li>Pastikan URL video TikTok valid.</li>
+                <li>Video akan diunduh tanpa watermark jika tersedia.</li>
+                <li>Gunakan dengan bijak.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // NGL Sender Script
+        const nglForm = document.getElementById("nglForm");
+        const nglLinkInput = document.getElementById("nglLink");
+        const messageInput = document.getElementById("message");
+        const sendBtn = document.getElementById("sendBtn");
+        const statusMessageNGL = document.getElementById("statusMessageNGL");
+        const charCount = document.getElementById("charCount");
+        const countButtons = document.querySelectorAll(".count-btn");
+        const countInput = document.getElementById("messageCount");
+        const selectedCountSpan = document.getElementById("selectedCount");
+
+        let currentMessageCount = 1;
+        let isSending = false;
+
+        // Count button functionality
+        countButtons.forEach(btn => {
+            btn.addEventListener("click", function() {
+                if (isSending) return;
+                
+                countButtons.forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+                
+                const count = this.dataset.count;
+                
+                if (count === "custom") {
+                    countInput.classList.add("show");
+                    countInput.focus();
+                    currentMessageCount = parseInt(countInput.value) || 1;
+                } else {
+                    countInput.classList.remove("show");
+                    currentMessageCount = parseInt(count);
+                    countInput.value = currentMessageCount;
+                }
+                
+                selectedCountSpan.textContent = currentMessageCount;
+            });
+        });
+
+        // Custom count input
+        countInput.addEventListener("input", function() {
+            const value = parseInt(this.value) || 1;
+            const maxValue = parseInt(this.max);
+            const minValue = parseInt(this.min);
+            
+            if (value > maxValue) this.value = maxValue;
+            if (value < minValue) this.value = minValue;
+            
+            currentMessageCount = parseInt(this.value) || 1;
+            selectedCountSpan.textContent = currentMessageCount;
+        });
+
+        // Initialize first button as active
+        countButtons[0].classList.add("active");
+
+        // Character counter
+        messageInput.addEventListener("input", function() {
+            const count = this.value.length;
+            charCount.textContent = count;
+            
+            if (count > 450) {
+                charCount.style.color = "#ff416c";
+            } else {
+                charCount.style.color = "#666";
+            }
+        });
+
+        // Show status message for NGL
+        function showStatusNGL(message, type) {
+            statusMessageNGL.textContent = message;
+            statusMessageNGL.className = `status-message ${type} show`;
+            
+            setTimeout(() => {
+                statusMessageNGL.classList.remove("show");
+            }, 5000);
+        }
+
+        // Show loading state for NGL
+        function setLoadingNGL(isLoading, currentMsg = 0, totalMsg = 0) {
+            isSending = isLoading;
+            
+            if (isLoading) {
+                if (totalMsg > 1) {
+                    sendBtn.innerHTML = `<span class="spinner"></span>Mengirim ${currentMsg}/${totalMsg}...`;
+                } else {
+                    sendBtn.innerHTML = '<span class="spinner"></span>Mengirim...';
+                }
+                sendBtn.disabled = true;
+                countButtons.forEach(btn => btn.style.pointerEvents = "none");
+                countInput.disabled = true;
+            } else {
+                sendBtn.innerHTML = "Kirim Pesan";
+                sendBtn.disabled = false;
+                countButtons.forEach(btn => btn.style.pointerEvents = "auto");
+                countInput.disabled = false;
+            }
+        }
+
+        // Sleep function for delay
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Send single message
+        async function sendSingleMessage(nglLink, message) {
+            const apiUrl = `https://api.siputzx.my.id/api/tools/ngl?link=${encodeURIComponent(nglLink)}&text=${encodeURIComponent(message)}`;
+            
+            const response = await fetch(apiUrl, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                }
+            });
+
+            const data = await response.json();
+            
+            if (!response.ok || data.status !== true) {
+                throw new Error(data.message || "Gagal mengirim pesan");
+            }
+            
+            return data;
+        }
+
+        // NGL Form submission
+        nglForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            if (isSending) return;
+            
+            const nglLink = nglLinkInput.value.trim();
+            const message = messageInput.value.trim();
+            
+            // Validation
+            if (!nglLink || !message) {
+                showStatusNGL("Mohon isi semua field!", "error");
+                return;
+            }
+
+            if (!nglLink.startsWith("https://ngl.link/")) {
+                showStatusNGL("Format link NGL tidak valid!", "error");
+                return;
+            }
+
+            if (message.length > 500) {
+                showStatusNGL("Pesan terlalu panjang!", "error");
+                return;
+            }
+
+            if (currentMessageCount < 1 || currentMessageCount > 50) {
+                showStatusNGL("Jumlah pesan harus antara 1-50!", "error");
+                return;
+            }
+
+            let successCount = 0;
+            let failCount = 0;
+            
+            try {
+                for (let i = 1; i <= currentMessageCount; i++) {
+                    setLoadingNGL(true, i, currentMessageCount);
+                    
+                    try {
+                        await sendSingleMessage(nglLink, message);
+                        successCount++;
+                        
+                        if (currentMessageCount > 1) {
+                            showStatusNGL(`✅ Pesan ${i}/${currentMessageCount} berhasil dikirim!`, "success");
+                        }
+                        
+                        // Add delay between messages (2-5 seconds)
+                        if (i < currentMessageCount) {
+                            const delay = Math.floor(Math.random() * 3000) + 2000; // 2-5 seconds
+                            await sleep(delay);
+                        }
+                        
+                    } catch (error) {
+                        console.error(`Error sending message ${i}:`, error);
+                        failCount++;
+                        
+                        if (currentMessageCount > 1) {
+                            showStatusNGL(`❌ Pesan ${i}/${currentMessageCount} gagal dikirim: ${error.message}`, "error");
+                        } else {
+                            showStatusNGL(`❌ Gagal mengirim pesan: ${error.message}`, "error");
+                        }
+                        // Stop sending further messages if one fails
+                        break;
+                    }
+                }
+
+                if (successCount > 0) {
+                    showStatusNGL(`✅ Berhasil mengirim ${successCount} pesan.`, "success");
+                } else if (failCount > 0) {
+                    showStatusNGL(`❌ Gagal mengirim ${failCount} pesan.`, "error");
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                showStatusNGL(`Terjadi kesalahan: ${error.message}`, "error");
+            } finally {
+                setLoadingNGL(false);
+            }
+        });
+
+        // TikTok Downloader Script
+        const tiktokForm = document.getElementById("tiktokForm");
+        const tiktokUrlInput = document.getElementById("tiktokUrl");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const statusMessageTikTok = document.getElementById("statusMessageTikTok");
+        const downloadLinksDiv = document.getElementById("downloadLinks");
+
+        let isDownloading = false;
+
+        // Show status message for TikTok
+        function showStatusTikTok(message, type) {
+            statusMessageTikTok.textContent = message;
+            statusMessageTikTok.className = `status-message ${type} show`;
+            
+            setTimeout(() => {
+                statusMessageTikTok.classList.remove("show");
+            }, 5000);
+        }
+
+        // Show loading state for TikTok
+        function setLoadingTikTok(isLoading) {
+            isDownloading = isLoading;
+            
+            if (isLoading) {
+                downloadBtn.innerHTML = '<span class="spinner"></span>Mengunduh...';
+                downloadBtn.disabled = true;
+            } else {
+                downloadBtn.innerHTML = "Unduh Video";
+                downloadBtn.disabled = false;
+            }
+        }
+
+        // TikTok Form submission
+        tiktokForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            if (isDownloading) return;
+            
+            const tiktokUrl = tiktokUrlInput.value.trim();
+            
+            // Validation
+            if (!tiktokUrl) {
+                showStatusTikTok("Mohon masukkan URL video TikTok!", "error");
+                return;
+            }
+
+            setLoadingTikTok(true);
+            downloadLinksDiv.innerHTML = ""; // Clear previous links
+
+            try {
+                const apiUrl = `https://api.siputzx.my.id/api/d/tiktok/v2?url=${encodeURIComponent(tiktokUrl)}`;
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                if (!response.ok || data.status !== true) {
+                    throw new Error(data.message || "Gagal mengunduh video TikTok");
+                }
+                
+                // Display download links
+                if (data.data && data.data.download) {
+                    const downloadData = data.data.download;
+                    
+                    // Add video download links
+                    if (downloadData.video && downloadData.video.length > 0) {
+                        downloadData.video.forEach((videoUrl, index) => {
+                            const link = document.createElement("a");
+                            link.href = videoUrl;
+                            link.textContent = `Unduh Video ${index + 1}`;
+                            link.target = "_blank";
+                            link.download = ""; // Suggest download
+                            downloadLinksDiv.appendChild(link);
+                        });
+                    }
+                    
+                    // Add audio download link if available
+                    if (downloadData.audio) {
+                        const audioLink = document.createElement("a");
+                        audioLink.href = downloadData.audio;
+                        audioLink.textContent = "Unduh Audio";
+                        audioLink.target = "_blank";
+                        audioLink.download = ""; // Suggest download
+                        downloadLinksDiv.appendChild(audioLink);
+                    }
+                    
+                    if (downloadLinksDiv.children.length > 0) {
+                        showStatusTikTok("Video berhasil diproses! Pilih format di bawah.", "success");
+                    } else {
+                        showStatusTikTok("Tidak ada link unduhan yang ditemukan.", "error");
+                    }
+                } else {
+                    showStatusTikTok("Tidak ada link unduhan yang ditemukan.", "error");
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                showStatusTikTok(`Terjadi kesalahan: ${error.message}`, "error");
+            } finally {
+                setLoadingTikTok(false);
+            }
+        });
+    </script>
+</body>
+</html>
+
